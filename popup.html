@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Ultrawide Video</title>
+    
+    <!-- CSS MERGED HERE TO BYPASS POPUP SECURITY RESTRICTIONS -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 320px; 
+            min-height: 480px; 
+            /* Fallback to system fonts since external fonts are blocked */
+            font-family: sans-serif; 
+            color: #e0e0ff;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            background-color: #0d0d1a; 
+            z-index: 1; 
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, var(--radial-color) 0%, transparent 70%); 
+            z-index: -1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 5; 
+        }
+
+        h1 {
+            /* Fallback font styling */
+            font-family: sans-serif; 
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 28px;
+            text-align: center;
+            background: linear-gradient(90deg, var(--primary-start), var(--primary-end)); 
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 20px var(--primary-shadow);
+            letter-spacing: 1px;
+            white-space: nowrap; 
+        }
+
+        .mode-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; 
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .mode-btn {
+            position: relative;
+            padding: 16px 12px;
+            border: none;
+            border-radius: 12px;
+            font-family: sans-serif; 
+            font-size: 14px; 
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: center;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.05); 
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            color: var(--primary-end); 
+            white-space: nowrap; 
+            z-index: 5; 
+        }
+
+        .mode-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent); 
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+            z-index: -1; 
+        }
+
+        .mode-btn:hover::before {
+            transform: translateX(100%);
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-3px); 
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, var(--primary-start), var(--primary-end)); 
+            border-color: var(--primary-border);
+            box-shadow: 0 0 30px var(--primary-glow);
+            color: #ffffff; 
+            transform: translateY(-3px);
+        }
+
+        .mode-btn.active:hover {
+            box-shadow: 0 0 40px var(--primary-glow-hover);
+        }
+
+        .normal-btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-family: sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #bbf7d0; 
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            margin-bottom: 24px;
+            z-index: 5;
+        }
+
+        .normal-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .normal-btn.active {
+            background: linear-gradient(135deg, #10b981, #34d399); 
+            border-color: rgba(16, 185, 129, 0.5);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.4);
+            color: #ffffff;
+            transform: translateY(-3px);
+        }
+
+
+        .theme-section {
+            margin-bottom: 24px;
+        }
+
+        .theme-label {
+            font-family: sans-serif; 
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .theme-grid {
+            display: grid; 
+            grid-template-columns: repeat(6, 1fr); 
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .theme-btn {
+            width: 38px; 
+            height: 38px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            margin: 0 auto; 
+            padding: 0;
+            
+            /* Enable flex for centering the internal circle */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+        }
+
+        /* Style for the internal circle to ensure visibility */
+        .theme-circle {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            /* Set a neutral background color that is visible against the theme color */
+            background-color: #f1f5f9; 
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Explicitly set background color for each theme button */
+        .theme-btn[data-theme="cyber"] { background-color: #8b5cf6; }
+        .theme-btn[data-theme="neon"] { background-color: #06b6d4; }
+        .theme-btn[data-theme="matrix"] { background-color: #10b981; }
+        .theme-btn[data-theme="sunset"] { background-color: #f97316; }
+        .theme-btn[data-theme="galaxy"] { background-color: #ec4899; }
+        .theme-btn[data-theme="arctic"] { background-color: #0891b2; }
+
+
+        .theme-btn:hover {
+            transform: scale(1.15); 
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        /* When a theme is active, style the internal circle as well */
+        .theme-btn.active {
+            transform: scale(1.3); 
+            box-shadow: 0 0 20px var(--primary-glow), 0 0 5px rgba(255, 255, 255, 0.8); 
+            border: 3px solid white; 
+        }
+
+        .theme-btn.active .theme-circle {
+            /* When active, the internal circle should match the background glow */
+            background-color: transparent; 
+            border: 2px solid white; 
+            box-shadow: 0 0 5px white;
+        }
+
+
+        .status-container {
+            margin-top: 16px;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.3); 
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.05); 
+            z-index: 5;
+        }
+
+        .status-label {
+            font-family: sans-serif; 
+            font-size: 11px;
+            color: #94a3b8;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px; 
+            font-weight: 500;
+        }
+
+        .status-value {
+            font-family: sans-serif; 
+            font-size: 18px; 
+            font-weight: 700; 
+            background: linear-gradient(90deg, var(--primary-start), var(--primary-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 15px var(--primary-shadow);
+        }
+
+        /* Cyberpunk Accent Dots (decorative) */
+        .cyber-accent {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--primary-start);
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--primary-start); 
+            opacity: 0.8;
+            z-index: 0;
+        }
+
+        .accent-1 { top: 20px; right: 20px; }
+        .accent-2 { bottom: 20px; left: 20px; }
+        .accent-3 { top: 60px; left: 30px; }
+        .accent-4 { bottom: 60px; right: 30px; }
+
+
+        /* --- THEME VARIABLE DEFINITIONS --- */
+        :root {
+            /* Default: Cyber Purple */
+            --primary-start: #8b5cf6; 
+            --primary-end: #60a5fa;
+            --primary-shadow: rgba(139, 92, 246, 0.5); 
+            --primary-border: rgba(139, 92, 246, 0.7);
+            --primary-glow: rgba(139, 92, 246, 0.6);
+            --primary-glow-hover: rgba(139, 92, 246, 0.8);
+            --radial-color: rgba(99, 102, 241, 0.15); 
+        }
+
+        [data-theme="neon"] {
+            --primary-start: #06b6d4;
+            --primary-end: #3b82f6;
+            --primary-shadow: rgba(6, 182, 212, 0.5);
+            --primary-border: rgba(6, 182, 212, 0.7);
+            --primary-glow: rgba(6, 182, 212, 0.6);
+            --primary-glow-hover: rgba(6, 182, 212, 0.8);
+            --radial-color: rgba(6, 182, 212, 0.15);
+        }
+
+        [data-theme="matrix"] {
+            --primary-start: #10b981;
+            --primary-end: #34d399;
+            --primary-shadow: rgba(16, 185, 129, 0.5);
+            --primary-border: rgba(16, 185, 129, 0.7);
+            --primary-glow: rgba(16, 185, 129, 0.6);
+            --primary-glow-hover: rgba(16, 185, 129, 0.8);
+            --radial-color: rgba(16, 185, 129, 0.15);
+        }
+
+        [data-theme="sunset"] {
+            --primary-start: #f97316;
+            --primary-end: #f59e0b;
+            --primary-shadow: rgba(249, 115, 22, 0.5);
+            --primary-border: rgba(249, 115, 22, 0.7);
+            --primary-glow: rgba(249, 115, 22, 0.6);
+            --primary-glow-hover: rgba(249, 115, 22, 0.8);
+            --radial-color: rgba(249, 115, 22, 0.15);
+        }
+
+        [data-theme="galaxy"] {
+            --primary-start: #ec4899;
+            --primary-end: #f472b6;
+            --primary-shadow: rgba(236, 72, 153, 0.5);
+            --primary-border: rgba(236, 72, 153, 0.7);
+            --primary-glow: rgba(236, 72, 153, 0.6);
+            --primary-glow-hover: rgba(236, 72, 153, 0.8);
+            --radial-color: rgba(236, 72, 153, 0.15);
+        }
+
+        [data-theme="arctic"] {
+            --primary-start: #06b6d4;
+            --primary-end: #0891b2;
+            --primary-shadow: rgba(6, 182, 212, 0.5);
+            --primary-border: rgba(6, 182, 212, 0.7);
+            --primary-glow: rgba(6, 182, 212, 0.6);
+            --primary-glow-hover: rgba(6, 182, 212, 0.8);
+            --radial-color: rgba(6, 182, 212, 0.15);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 320px) {
+            body {
+                width: 300px;
+                padding: 16px;
+            }
+            
+            .theme-grid {
+                grid-template-columns: repeat(6, 1fr);
+                gap: 6px;
+            }
+            
+            .theme-btn {
+                width: 32px;
+                height: 32px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Cyberpunk Accent Dots -->
+    <div class="cyber-accent accent-1"></div>
+    <div class="cyber-accent accent-2"></div>
+    <div class="cyber-accent accent-3"></div>
+    <div class="cyber-accent accent-4"></div>
+    
+    <div class="container">
+        <h1>ULTRAWIDE VIDEO</h1>
+        
+        <!-- Mode Buttons -->
+        <div class="mode-grid">
+            <button id="crop" class="mode-btn">CROP 21:9</button>
+            <button id="force" class="mode-btn">FORCE RATIO</button>
+        </div>
+        
+        <button id="normal" class="normal-btn">NORMAL (Default)</button>
+        
+        <!-- Theme Selection -->
+        <div class="theme-section">
+            <div class="theme-label">COLOR THEME</div>
+            <div class="theme-grid">
+                <!-- Buttons with internal circle for visibility -->
+                <button class="theme-btn" data-theme="cyber" title="Cyber Purple"><div class="theme-circle"></div></button>
+                <button class="theme-btn" data-theme="neon" title="Neon Blue"><div class="theme-circle"></div></button>
+                <button class="theme-btn" data-theme="matrix" title="Matrix Green"><div class="theme-circle"></div></button>
+                <button class="theme-btn" data-theme="sunset" title="Sunset Orange"><div class="theme-circle"></div></button>
+                <button class="theme-btn" data-theme="galaxy" title="Galaxy Pink"><div class="theme-circle"></div></button>
+                <button class="theme-btn" data-theme="arctic" title="Arctic Cyan"><div class="theme-circle"></div></button>
+            </div>
+        </div>
+        
+        <!-- Status Display -->
+        <div class="status-container">
+            <div class="status-label">CURRENT FULLSCREEN MODE</div>
+            <div class="status-value" id="status">NORMAL</div>
+        </div>
+    </div>
+
+    <!-- popup.js handles the logic and theme switching -->
+    <script src="popup.js"></script>
+</body>
+</html>
+
